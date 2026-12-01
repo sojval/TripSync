@@ -37,6 +37,7 @@ public class TripService {
         trip.setDestination(request.destination().trim());
         trip.setStartDate(request.startDate());
         trip.setEndDate(request.endDate());
+        trip.setOwner(owner);
         Trip savedTrip = tripRepository.save(trip);
         TripMembers ownerMemberShip = new TripMembers();
         ownerMemberShip.setTrip(savedTrip);

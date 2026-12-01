@@ -51,11 +51,4 @@ public class TripController {
         tripService.removeMember(tripId,userId, authentication.getName());
         return ResponseEntity.noContent().build();
     }
-
-
-
-
-
-
-
 }

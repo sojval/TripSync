@@ -1,8 +1,8 @@
-package com.example.tripsync.expenses.Services;
+package com.example.tripsync.settlement.Services;
 
-import com.example.tripsync.expenses.Dtos.CreateSettlementRequest;
-import com.example.tripsync.expenses.Entity.Settlement;
-import com.example.tripsync.expenses.Repository.SettlementRepository;
+import com.example.tripsync.settlement.Dtos.CreateSettlementRequest;
+import com.example.tripsync.settlement.Entity.Settlement;
+import com.example.tripsync.settlement.Repository.SettlementRepository;
 import com.example.tripsync.trip.entity.Trip;
 import com.example.tripsync.trip.repository.TripMemberRepository;
 import com.example.tripsync.trip.repository.TripRepository;
@@ -20,7 +20,7 @@ public class SettlementService {
     private final TripMemberRepository tripMemberRepository;
     private final UserRepository userRepository;
     @Transactional
-    public Settlement createSettlement(
+    public void createSettlement(
             Long tripId,
             Long payerId,
             CreateSettlementRequest request
@@ -47,6 +47,6 @@ public class SettlementService {
         settlement.setPayer(payer);
         settlement.setAmount(request.amount());
         settlement.setNote(request.note());
-        return settlementRepository.save(settlement);
+        settlementRepository.save(settlement);
     }
 }

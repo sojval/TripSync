@@ -20,7 +20,6 @@ public class AuthController {
     private final AuthService authService;
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
-
         try {
             AuthResponse response = authService.login(request);
             return ResponseEntity.ok(response);

@@ -1,10 +1,8 @@
-package com.example.tripsync.expenses.Entity;
+package com.example.tripsync.settlement.Entity;
 
-import com.example.tripsync.common.Entity.BaseEntity;
 import com.example.tripsync.trip.entity.Trip;
 import com.example.tripsync.user.entity.User;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

@@ -1,5 +1,6 @@
 package com.example.tripsync.itenary.Entity;
 
+import com.example.tripsync.common.Entity.BaseEntity;
 import com.example.tripsync.trip.entity.Trip;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Itinerary {
+public class Itinerary  extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
