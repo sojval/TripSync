@@ -92,6 +92,7 @@ public class ItineraryService {
     public ActivityResponse createActivity(Long tripId, Long itineraryId, String authenticatedEmail, CreateActivityRequest request){
         User user = getUser(authenticatedEmail);
         Trip trip = getTrip(tripId);
+        requiresCanEdit(trip, user);
         Itinerary itinerary = getItineraryForTrip(tripId,itineraryId);
         validateActivityTime(request.startTime(),request.endtime());
         Activity activity = new Activity();
@@ -148,7 +149,7 @@ public class ItineraryService {
     private Itinerary getItineraryForTrip(Long tripId,Long itineraryId){
         Itinerary itinerary = itineraryRepository.findById(itineraryId)
                 .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Itinerary Not found"));
-        if(itinerary.getTrip().getId().equals(tripId)){
+        if(!itinerary.getTrip().getId().equals(tripId)){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"itinerary not found");
         }
         return itinerary;

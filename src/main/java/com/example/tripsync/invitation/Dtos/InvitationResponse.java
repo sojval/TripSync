@@ -1,5 +1,6 @@
 package com.example.tripsync.invitation.Dtos;
 
+import com.example.tripsync.invitation.Entity.InvitationStatus;
 import com.example.tripsync.trip.entity.TripMemberRole;
 
 import java.time.LocalDateTime;
@@ -10,6 +11,6 @@ public record InvitationResponse(
         String invitationEmail,
         TripMemberRole proposedRole,
         LocalDateTime expiresTime,
-        String token
+        InvitationStatus status
 ) {
 }

@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Activity  extends BaseEntity {
+public class Activity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -34,4 +34,5 @@ public class Activity  extends BaseEntity {
     private BigDecimal estimatedCost;
     @Column(nullable = false)
     private Integer displayOrder = 0;
+
 }

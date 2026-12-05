@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .userDetailsService(customUserDetailService)
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**","/error").permitAll()
+                        .requestMatchers("/auth/**","/error","/v3/api-docs","/swagger-ui/**","/swagger-ui.html").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

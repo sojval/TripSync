@@ -36,4 +36,6 @@ public class TripInvitation {
     private InvitationStatus status = InvitationStatus.PENDING;
     @Column(nullable = false)
     private LocalDateTime expiredAt;
+    @Column(name="token_hash",unique = true,length = 64)
+    private String tokenHash;
 }
