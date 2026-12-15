@@ -18,7 +18,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -45,23 +48,31 @@ public class TripService {
         ownerMemberShip.setRole(TripMemberRole.OWNER);
         ownerMemberShip.setJoinedAt(LocalDateTime.now());
         tripMemberRepository.save(ownerMemberShip);
-        return toTripResponse(savedTrip);
+        return toTripResponse(savedTrip, TripMemberRole.OWNER);
     }
     @Transactional(readOnly = true)
     public List<TripResponse> getMyTrip(String authenticatedEmail){
         User user = getUserByEmail(authenticatedEmail);
         List<TripMembers> members = tripMemberRepository.findByUserId(user.getId());
-        return members.stream()
-                .map(TripMembers::getTrip)
-                .distinct()
-                .map(this::toTripResponse)
-                .toList();
+        List<TripResponse> trips = new ArrayList<>(members.stream()
+                .map(member -> toTripResponse(member.getTrip(), isOwner(member.getTrip(), user) ? TripMemberRole.OWNER : member.getRole()))
+                .toList());
+        Set<Long> visibleTripIds = new HashSet<>(trips.stream().map(TripResponse::id).toList());
+        tripRepository.findByOwnerId(user.getId()).stream()
+                .filter(trip -> visibleTripIds.add(trip.getId()))
+                .map(trip -> toTripResponse(trip, TripMemberRole.OWNER))
+                .forEach(trips::add);
+        return trips;
     }
     public TripResponse getTripById(Long tripId,String authnticatedEmail){
         User user = getUserByEmail(authnticatedEmail);
         Trip trip = getTrip(tripId);
-        requireMembership(trip.getId(),user.getId());
-        return toTripResponse(trip);
+        if (isOwner(trip, user)) {
+            return toTripResponse(trip, TripMemberRole.OWNER);
+        }
+        TripMembers membership = tripMemberRepository.findByTripIdAndUserId(tripId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not a member of this trip"));
+        return toTripResponse(trip, membership.getRole());
 
     }
 
@@ -71,10 +82,12 @@ public class TripService {
         }
     }
     private void requireOwnerShip(Trip trip,User user){
-        boolean isOwner = trip.getOwner().getId().equals(user.getId());
-        if(!isOwner){
+        if(!isOwner(trip, user)){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"only the trip owner can perform thsi action");
         }
+    }
+    private boolean isOwner(Trip trip, User user) {
+        return trip.getOwner() != null && trip.getOwner().getId().equals(user.getId());
     }
     public TripResponse updateTrip(Long tripId, String authenticatedEmail, UpdateTripRequest request){
         validateDates(request.startDate(),request.endDate());
@@ -86,7 +99,7 @@ public class TripService {
         trip.setStartDate(request.startDate());
         trip.setEndDate(request.endDate());
         trip.setDestination(request.destination());
-        return toTripResponse(tripRepository.save(trip));
+        return toTripResponse(tripRepository.save(trip), TripMemberRole.OWNER);
     }
 
     public void deleteTrip(Long tripId,String authenticatedEmail){
@@ -99,17 +112,24 @@ public class TripService {
     @Transactional(readOnly = true)
     public List<TripMemberResponse> getMembers(Long tripId,String authenticatedEmail){
         User user = getUserByEmail(authenticatedEmail);
-        getTrip(tripId);
-        requireMembership(tripId,user.getId());
-        return tripMemberRepository.findByTripId(tripId)
+        Trip trip = getTrip(tripId);
+        if (!isOwner(trip, user)) {
+            requireMembership(tripId,user.getId());
+        }
+        List<TripMemberResponse> members = new ArrayList<>(tripMemberRepository.findByTripId(tripId)
                 .stream()
                 .map(member->new TripMemberResponse(
                         member.getUser().getId(),
                         member.getUser().getFullName(),
                         member.getUser().getEmail(),
-                        member.getRole(),
+                        isOwner(trip, member.getUser()) ? TripMemberRole.OWNER : member.getRole(),
                         member.getJoinedAt()
-                )).toList();
+                )).toList());
+        if (members.stream().noneMatch(member -> member.userId().equals(trip.getOwner().getId()))) {
+            User owner = trip.getOwner();
+            members.add(0, new TripMemberResponse(owner.getId(), owner.getFullName(), owner.getEmail(), TripMemberRole.OWNER, null));
+        }
+        return members;
     }
     public TripMemberResponse updateMemberRole(Long tripId, Long targetUserId, String authenticatedEmail,UpdateMemberRoleRequest request){
         User actor = getUserByEmail(authenticatedEmail);
@@ -150,7 +170,7 @@ public class TripService {
     }
 
 
-    private TripResponse toTripResponse(Trip trip) {
+    private TripResponse toTripResponse(Trip trip, TripMemberRole currentUserRole) {
         return new TripResponse(
                 trip.getId(),
                 trip.getTitle(),
@@ -159,7 +179,8 @@ public class TripService {
                 trip.getStartDate(),
                 trip.getEndDate(),
                 trip.getOwner().getId(),
-                trip.getOwner().getFullName()
+                trip.getOwner().getFullName(),
+                currentUserRole
         );
     }
     private TripMemberResponse toMemberResponse(TripMembers members){

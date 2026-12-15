@@ -6,9 +6,9 @@ import com.example.tripsync.user.entity.User;
 import com.example.tripsync.user.repository.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,7 +29,7 @@ public class SettlementController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
     private User getCurrentUser(Authentication authentication) {
-        return userRepository.findByEmail(authentication.getDeclaringClass().getName())
+        return userRepository.findByEmail(authentication.getName())
                 .orElseThrow(()-> new IllegalArgumentException("Authenticated User not found"));
     }
 }

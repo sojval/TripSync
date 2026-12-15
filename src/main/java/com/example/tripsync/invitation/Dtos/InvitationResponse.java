@@ -11,6 +11,9 @@ public record InvitationResponse(
         String invitationEmail,
         TripMemberRole proposedRole,
         LocalDateTime expiresTime,
-        InvitationStatus status
+        InvitationStatus status,
+        boolean emailSent,
+        String inviteUrl,
+        String message
 ) {
 }

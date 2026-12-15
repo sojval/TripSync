@@ -1,6 +1,8 @@
 git rm --cached src/main/resources/application.properties
 HELP.md
 target/
+node_modules/
+dist/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

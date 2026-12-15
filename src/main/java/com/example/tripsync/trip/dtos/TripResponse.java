@@ -1,5 +1,6 @@
 package com.example.tripsync.trip.dtos;
 
+import com.example.tripsync.trip.entity.TripMemberRole;
 import java.time.LocalDate;
 
 public record TripResponse(
@@ -10,6 +11,7 @@ public record TripResponse(
         LocalDate startDate,
         LocalDate endDate,
         Long ownerId,
-        String ownername
+        String ownername,
+        TripMemberRole currentUserRole
 ) {
 }

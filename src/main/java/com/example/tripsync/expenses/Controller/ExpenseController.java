@@ -1,19 +1,17 @@
 package com.example.tripsync.expenses.Controller;
 
 import com.example.tripsync.expenses.Dtos.CreateExpenseRequest;
-import com.example.tripsync.settlement.Dtos.CreateSettlementRequest;
 import com.example.tripsync.expenses.Dtos.MemberBalanceResponse;
 import com.example.tripsync.expenses.Services.BalanceService;
 import com.example.tripsync.expenses.Services.ExpenseService;
-import com.example.tripsync.settlement.Services.SettlementService;
 import com.example.tripsync.trip.repository.TripMemberRepository;
 import com.example.tripsync.user.entity.User;
 import com.example.tripsync.user.repository.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,7 +21,6 @@ import java.util.List;
 @RequestMapping("/api/trips/{tripId}")
 public class ExpenseController {
     private final ExpenseService expenseService;
-    private final SettlementService settlementService;
     private final BalanceService balanceService;
     private final UserRepository userRepository;
     private final TripMemberRepository tripMemberRepository;
@@ -51,7 +48,7 @@ public class ExpenseController {
 
 
     private User getCurrentUser(Authentication authentication) {
-        return userRepository.findByEmail(authentication.getDeclaringClass().getName())
+        return userRepository.findByEmail(authentication.getName())
                 .orElseThrow(()-> new IllegalArgumentException("Authenticated User not found"));
     }
 
